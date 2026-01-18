@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: techsyslog-control-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=TechsysLogControl2026
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - techsyslog-control-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "TechsysLogControl2026" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mongodb:
+    image: mongo:7.0
+    container_name: techsyslog-control-mongodb
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=TechsysLogControl2026
+      - MONGO_INITDB_DATABASE=TechsysLogControlDb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+      - mongodb-config:/data/configdb
+    networks:
+      - techsyslog-control-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/TechsysLogControlDb --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  mongo-express:
+    image: mongo-express:1.0-20
+    container_name: techsyslog-control-mongo-express
+    environment:
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=admin
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=TechsysLogControl2026
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=TechsysLogControl2026
+    ports:
+      - "8081:8081"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - techsyslog-control-network
+
+volumes:
+  sqlserver-data:
+    driver: local
+    name: techsyslog-control-sqlserver-data
+  mongodb-data:
+    driver: local
+    name: techsyslog-control-mongodb-data
+  mongodb-config:
+    driver: local
+    name: techsyslog-control-mongodb-config
+
+networks:
+  techsyslog-control-network:
+    driver: bridge
+    name: techsyslog-control-network

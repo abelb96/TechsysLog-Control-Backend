@@ -1,0 +1,12 @@
+﻿global using MediatR;
+global using Microsoft.AspNetCore.Identity;
+global using TechsysLog.Control.Application.Commands.Log;
+global using TechsysLog.Control.Application.Commands.Pedido;
+global using TechsysLog.Control.Application.DTOs;
+global using TechsysLog.Control.Application.Interfaces.Repositories;
+global using TechsysLog.Control.Application.Interfaces.Services;
+global using TechsysLog.Control.Application.Mapper;
+global using TechsysLog.Control.Application.Queries.Entrega;
+global using TechsysLog.Control.Application.Queries.Pedidos;
+global using TechsysLog.Control.Domain.Entities;
+global using TechsysLog.Control.Domain.Enums;
